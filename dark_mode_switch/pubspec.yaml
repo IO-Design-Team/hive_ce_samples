@@ -4,13 +4,16 @@ publish_to: none
 version: 1.0.0
 
 environment:
-  sdk: ^3.13.0
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
   hive_ce_flutter: ^2.6.2
   material_ui: ^1.14.0
+
+dev_dependencies:
+  rexios_lints: ^20.0.0
 
 flutter:
   uses-material-design: true

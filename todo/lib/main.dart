@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'hive/hive_registrar.g.dart';
-import 'new_todo_dialog.dart';
-import 'todo.dart';
-import 'todo_list.dart';
+import 'package:todo/hive/hive_registrar.g.dart';
+import 'package:todo/new_todo_dialog.dart';
+import 'package:todo/todo.dart';
+import 'package:todo/todo_list.dart';
 
 Future<void> main() async {
   await Hive.initFlutter();
@@ -16,7 +15,7 @@ Future<void> main() async {
 }
 
 class TodoPage extends StatelessWidget {
-  const TodoPage(this.settings, this.todos, {super.key});
+  const new(this.settings, this.todos, {super.key});
 
   final Box<bool> settings;
   final Box<Todo> todos;
@@ -73,7 +72,7 @@ class TodoPage extends StatelessWidget {
         onPressed: () async {
           final name = await showNewTodoDialog(context);
           if (name != null) {
-            await todos.add(Todo(name: name, created: DateTime.now()));
+            await todos.add(Todo(name: name, created: DateTime.timestamp()));
           }
         },
         child: const Icon(Icons.add),

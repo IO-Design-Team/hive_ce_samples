@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter/rendering.dart';
 
 class PathPainter extends CustomPainter {
-  PathPainter(this.color, this.points);
+  new(this.color, this.points);
 
   final Color color;
   final List<Offset> points;

@@ -1,7 +1,7 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-const List<String> books = [
+const books = [
   'Harry Potter',
   'To Kill a Mockingbird',
   'The Hunger Games',
@@ -28,7 +28,7 @@ Future<void> main() async {
 }
 
 class FavoriteBooks extends StatelessWidget {
-  const FavoriteBooks(this.favorites, {super.key});
+  const new(this.favorites, {super.key});
 
   final Box<String> favorites;
 

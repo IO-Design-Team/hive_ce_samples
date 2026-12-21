@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-const List<String> books = [
+const books = [
   'Harry Potter',
   'To Kill a Mockingbird',
   'The Hunger Games',
@@ -31,7 +31,7 @@ Future<void> main() async {
 }
 
 class FavoriteBooks extends StatelessWidget {
-  const FavoriteBooks(this.favorites, {super.key});
+  const new(this.favorites, {super.key});
 
   final Box<String> favorites;
 
@@ -62,7 +62,8 @@ class FavoriteBooks extends StatelessWidget {
       }
     } on FormatException {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.showSnackBar(
           const SnackBar(content: Text('Invalid favorites backup.')),
         );
       }

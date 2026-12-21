@@ -1,9 +1,8 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'colored_path.dart';
-import 'drawing_area.dart';
-import 'path_painter.dart';
+import 'package:sketchpad/colored_path.dart';
+import 'package:sketchpad/drawing_area.dart';
+import 'package:sketchpad/path_painter.dart';
 
 const colors = [
   Colors.black,
@@ -14,7 +13,7 @@ const colors = [
 ];
 
 class DrawingScreen extends StatefulWidget {
-  const DrawingScreen(this.paths, {super.key});
+  const new(this.paths, {super.key});
 
   final Box<ColoredPath> paths;
 

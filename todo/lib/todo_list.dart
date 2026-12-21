@@ -1,10 +1,9 @@
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'todo.dart';
+import 'package:todo/todo.dart';
 
 class TodoList extends StatelessWidget {
-  const TodoList(this.todos, {required this.reversed, super.key});
+  const new(this.todos, {required this.reversed, super.key});
 
   final Box<Todo> todos;
   final bool reversed;
@@ -23,7 +22,8 @@ class TodoList extends StatelessWidget {
             final key = todos.keyAt(
               reversed ? todos.length - 1 - index : index,
             );
-            final todo = todos.get(key)!;
+            final todo = todos.get(key);
+            if (todo == null) return const SizedBox.shrink();
             return Card(
               child: ListTile(
                 title: Text(
@@ -33,7 +33,8 @@ class TodoList extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  TimeOfDay.fromDateTime(todo.created).format(context),
+                  TimeOfDay.fromDateTime(todo.created.toLocal())
+                      .format(context),
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,

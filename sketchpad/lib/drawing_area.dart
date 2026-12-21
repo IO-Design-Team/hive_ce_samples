@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
-
-import 'path_painter.dart';
+import 'package:sketchpad/path_painter.dart';
 
 class DrawingArea extends StatefulWidget {
-  const DrawingArea({required this.color, required this.onDraw, super.key});
+  const new({required this.color, required this.onDraw, super.key});
 
   final Color color;
   final ValueChanged<List<Offset>> onDraw;

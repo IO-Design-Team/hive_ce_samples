@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+@immutable
 class Todo {
-  const Todo({required this.name, required this.created, this.done = false});
+  const new({required this.name, required this.created, this.done = false});
 
   final String name;
   final DateTime created;

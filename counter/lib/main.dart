@@ -9,7 +9,7 @@ Future<void> main() async {
 }
 
 class CounterPage extends StatelessWidget {
-  const CounterPage(this.box, {super.key});
+  const new(this.box, {super.key});
 
   final Box<int> box;
 
@@ -17,6 +17,7 @@ class CounterPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Hive CE Counter')),
       body: Center(
@@ -31,10 +32,8 @@ class CounterPage extends StatelessWidget {
             ),
             StreamBuilder(
               stream: box.watch(key: 'counter'),
-              builder: (context, _) => Text(
-                '$count',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
+              builder: (context, _) =>
+                  Text('$count', style: theme.textTheme.headlineMedium),
             ),
           ],
         ),

@@ -1,9 +1,8 @@
+import 'package:contacts_hive/add_contact.dart';
+import 'package:contacts_hive/contact.dart';
+import 'package:contacts_hive/hive/hive_registrar.g.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'add_contact.dart';
-import 'contact.dart';
-import 'hive/hive_registrar.g.dart';
 
 Future<void> main() async {
   await Hive.initFlutter();
@@ -13,7 +12,7 @@ Future<void> main() async {
 }
 
 class ContactsPage extends StatelessWidget {
-  const ContactsPage(this.contacts, {super.key});
+  const new(this.contacts, {super.key});
 
   final Box<Contact> contacts;
 
@@ -31,7 +30,8 @@ class ContactsPage extends StatelessWidget {
             itemCount: contacts.length,
             itemBuilder: (context, index) {
               final key = contacts.keyAt(index);
-              final contact = contacts.get(key)!;
+              final contact = contacts.get(key);
+              if (contact == null) return const SizedBox.shrink();
               return ListTile(
                 title: Text(contact.name),
                 subtitle: Text('${contact.phoneNumber}\nAge: ${contact.age}'),

@@ -1,0 +1,5 @@
+analyzer:
+  exclude:
+    - build/**
+    - web/**
+include: package:rexios_lints/flutter/core_extra.yaml

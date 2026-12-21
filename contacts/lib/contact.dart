@@ -1,14 +1,17 @@
+import 'package:flutter/foundation.dart';
+
 enum Relationship {
   family('Family'),
   friend('Friend');
 
-  const Relationship(this.label);
+  new(this.label);
 
   final String label;
 }
 
+@immutable
 class Contact {
-  const Contact({
+  const new({
     required this.name,
     required this.age,
     required this.relationship,
