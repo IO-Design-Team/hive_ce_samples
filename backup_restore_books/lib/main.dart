@@ -36,9 +36,7 @@ class FavoriteBooks extends StatelessWidget {
   final Box<String> favorites;
 
   Future<void> backup() async {
-    final data = favorites.toMap().map(
-      (key, title) => MapEntry(key.toString(), title),
-    );
+    final data = {for (final key in favorites.keys) '$key': favorites.get(key)};
     await FilePicker.saveFile(
       fileName: 'favorites.hivebackup',
       bytes: utf8.encode(jsonEncode(data)),
@@ -73,57 +71,48 @@ class FavoriteBooks extends StatelessWidget {
 
     await favorites.putAll(restored);
     await favorites.deleteAll(
-      favorites.keys.where((key) => !restored.containsKey(key)).toList(),
+      favorites.keys.where((key) => !restored.containsKey(key)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Favorite Books'),
-        actions: [
-          StreamBuilder(
-            stream: favorites.watch(),
-            builder: (context, _) => IconButton(
+    return StreamBuilder(
+      stream: favorites.watch(),
+      builder: (context, _) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Favorite Books'),
+          actions: [
+            IconButton(
               tooltip: 'Back up favorites',
               icon: const Icon(Icons.backup),
               onPressed: favorites.isEmpty ? null : backup,
             ),
-          ),
-          IconButton(
-            tooltip: 'Restore favorites',
-            icon: const Icon(Icons.restore),
-            onPressed: () => restore(context),
-          ),
-        ],
-      ),
-      body: StreamBuilder(
-        stream: favorites.watch(),
-        builder: (context, _) {
-          return ListView.builder(
-            itemCount: books.length,
-            itemBuilder: (context, index) {
-              final book = books[index];
-              final isFavorite = favorites.containsKey(index);
-              return ListTile(
-                title: Text(book),
-                trailing: IconButton(
-                  isSelected: isFavorite,
-                  selectedIcon: const Icon(Icons.favorite, color: Colors.red),
-                  icon: const Icon(Icons.favorite_border),
-                  onPressed: () {
-                    if (isFavorite) {
-                      favorites.delete(index);
-                    } else {
-                      favorites.put(index, book);
-                    }
-                  },
-                ),
-              );
-            },
-          );
-        },
+            IconButton(
+              tooltip: 'Restore favorites',
+              icon: const Icon(Icons.restore),
+              onPressed: () => restore(context),
+            ),
+          ],
+        ),
+        body: ListView.builder(
+          itemCount: books.length,
+          itemBuilder: (context, index) {
+            final book = books[index];
+            final isFavorite = favorites.containsKey(index);
+            return ListTile(
+              title: Text(book),
+              trailing: IconButton(
+                isSelected: isFavorite,
+                selectedIcon: const Icon(Icons.favorite, color: Colors.red),
+                icon: const Icon(Icons.favorite_border),
+                onPressed: () => isFavorite
+                    ? favorites.delete(index)
+                    : favorites.put(index, book),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

@@ -5,12 +5,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> main() async {
   await Hive.initFlutter();
   final box = await Hive.openBox<int>('myBox');
-  runApp(
-    MaterialApp(
-      theme: ThemeData(fontFamily: 'OpenSans'),
-      home: CounterPage(box),
-    ),
-  );
+  runApp(MaterialApp(home: CounterPage(box)));
 }
 
 class CounterPage extends StatelessWidget {

@@ -76,10 +76,7 @@ class TodoPage extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final name = await showDialog<String>(
-            context: context,
-            builder: (_) => const NewTodoDialog(),
-          );
+          final name = await showNewTodoDialog(context);
           if (name != null) {
             await todos.add(Todo(name: name, created: DateTime.now()));
           }
