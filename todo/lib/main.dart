@@ -12,12 +12,7 @@ Future<void> main() async {
   Hive.registerAdapters();
   final settings = await Hive.openBox<bool>('settings');
   final todos = await Hive.openBox<Todo>('todos');
-  runApp(
-    MaterialApp(
-      theme: ThemeData(fontFamily: 'OpenSans'),
-      home: TodoPage(settings, todos),
-    ),
-  );
+  runApp(MaterialApp(home: TodoPage(settings, todos)));
 }
 
 class TodoPage extends StatelessWidget {
