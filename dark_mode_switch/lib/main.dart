@@ -1,24 +1,29 @@
+import 'package:dark_mode_switch/hive/hive_registrar.g.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   await Hive.initFlutter();
-  final settings = await Hive.openBox<bool>('settings');
+  Hive.registerAdapters();
+  final settings = await Hive.openBox<ThemeMode>('settings');
 
   runApp(
     StreamBuilder(
-      stream: settings.watch(key: 'darkMode'),
+      stream: settings.watch(key: 'themeMode'),
       builder: (context, _) {
-        final darkMode = settings.get('darkMode') ?? false;
+        final themeMode = settings.get('themeMode') ?? ThemeMode.light;
         return MaterialApp(
           darkTheme: ThemeData.dark(),
-          themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+          themeMode: themeMode,
           home: Scaffold(
             body: Center(
               child: SwitchListTile(
                 title: const Text('Dark mode'),
-                value: darkMode,
-                onChanged: (value) => settings.put('darkMode', value),
+                value: themeMode == ThemeMode.dark,
+                onChanged: (value) => settings.put(
+                  'themeMode',
+                  value ? ThemeMode.dark : ThemeMode.light,
+                ),
               ),
             ),
           ),
