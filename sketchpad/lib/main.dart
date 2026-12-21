@@ -9,12 +9,5 @@ Future<void> main() async {
   await Hive.initFlutter();
   Hive.registerAdapter(ColoredPathAdapter());
   final paths = await Hive.openBox<ColoredPath>('sketch');
-  runApp(
-    MaterialApp(
-      title: 'Hive CE Sketchpad',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: 'OpenSans'),
-      home: DrawingScreen(paths),
-    ),
-  );
+  runApp(MaterialApp(home: DrawingScreen(paths)));
 }

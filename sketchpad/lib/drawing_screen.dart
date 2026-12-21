@@ -32,59 +32,56 @@ class _DrawingScreenState extends State<DrawingScreen> {
       body: SafeArea(
         child: StreamBuilder(
           stream: paths.watch(),
-          builder: (context, _) {
-            return Column(
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      for (final path in paths.values)
-                        CustomPaint(
-                          painter: PathPainter(
-                            colors[path.colorIndex],
-                            path.points,
-                          ),
-                        ),
-                      RepaintBoundary(
-                        child: DrawingArea(
-                          color: colors[selectedColorIndex],
-                          onDraw: (points) => paths.add(
-                            ColoredPath(selectedColorIndex, points),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          builder: (context, _) => Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    for (var i = 0; i < colors.length; i++)
-                      GestureDetector(
-                        onTap: () => setState(() => selectedColorIndex = i),
-                        child: CircleAvatar(
-                          radius: selectedColorIndex == i ? 24 : 16,
-                          backgroundColor: colors[i],
+                    for (final path in paths.values)
+                      CustomPaint(
+                        painter: PathPainter(
+                          colors[path.colorIndex],
+                          path.points,
                         ),
                       ),
-                    IconButton(
-                      tooltip: 'Clear',
-                      icon: const Icon(Icons.delete),
-                      onPressed: paths.isEmpty ? null : paths.clear,
-                    ),
-                    IconButton(
-                      tooltip: 'Undo',
-                      icon: const Icon(Icons.undo),
-                      onPressed: paths.isEmpty
-                          ? null
-                          : () => paths.deleteAt(paths.length - 1),
+                    RepaintBoundary(
+                      child: DrawingArea(
+                        color: colors[selectedColorIndex],
+                        onDraw: (points) =>
+                            paths.add(ColoredPath(selectedColorIndex, points)),
+                      ),
                     ),
                   ],
                 ),
-              ],
-            );
-          },
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (var i = 0; i < colors.length; i++)
+                    GestureDetector(
+                      onTap: () => setState(() => selectedColorIndex = i),
+                      child: CircleAvatar(
+                        radius: selectedColorIndex == i ? 24 : 16,
+                        backgroundColor: colors[i],
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: 'Clear',
+                    icon: const Icon(Icons.delete),
+                    onPressed: paths.isEmpty ? null : paths.clear,
+                  ),
+                  IconButton(
+                    tooltip: 'Undo',
+                    icon: const Icon(Icons.undo),
+                    onPressed: paths.isEmpty
+                        ? null
+                        : () => paths.deleteAt(paths.length - 1),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
