@@ -1,59 +1,30 @@
-import 'package:flutter/material.dart';
-import 'package:todo/todo.dart';
-import 'package:hive/hive.dart';
+import 'package:material_ui/material_ui.dart';
 
-class NewTodoDialog extends StatefulWidget {
-  @override
-  _NewTodoDialogState createState() => _NewTodoDialogState();
-}
+Future<String?> showNewTodoDialog(BuildContext context) {
+  var name = '';
+  return showDialog<String>(
+    context: context,
+    builder: (context) {
+      void submit() {
+        if (name.isNotEmpty) Navigator.pop(context, name);
+      }
 
-class _NewTodoDialogState extends State<NewTodoDialog> {
-  TextEditingController controller = TextEditingController();
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Create To-Do Entry'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SizedBox(height: 10),
-          TextField(
-            decoration: InputDecoration(
-              border: UnderlineInputBorder(),
-              hintText: 'Enter a task',
-            ),
-            controller: controller,
+      return AlertDialog(
+        title: const Text('Create To-Do Entry'),
+        content: TextField(
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Enter a task'),
+          onChanged: (value) => name = value.trim(),
+          onSubmitted: (_) => submit(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
           ),
-          SizedBox(height: 10),
+          TextButton(onPressed: submit, child: const Text('Add')),
         ],
-      ),
-      actions: <Widget>[
-        FlatButton(
-          child: Text('Cancel'),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
-        ),
-        FlatButton(
-          child: Text('Add'),
-          onPressed: () {
-            if (controller.text.isNotEmpty) {
-              var todo = Todo()
-                ..name = controller.text
-                ..created = DateTime.now();
-              Hive.box<Todo>('todos').add(todo);
-            }
-            Navigator.of(context).pop();
-          },
-        ),
-      ],
-    );
-  }
+      );
+    },
+  );
 }

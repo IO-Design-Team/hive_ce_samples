@@ -1,15 +1,12 @@
-import 'package:hive/hive.dart';
+import 'package:flutter/foundation.dart';
 
-part 'todo.g.dart';
+@immutable
+class Todo {
+  const new({required this.name, required this.created, this.done = false});
 
-@HiveType(typeId: 0)
-class Todo extends HiveObject {
-  @HiveField(0)
-  String name;
+  final String name;
+  final DateTime created;
+  final bool done;
 
-  @HiveField(1)
-  DateTime created;
-
-  @HiveField(2)
-  bool done = false;
+  Todo toggleDone() => Todo(name: name, created: created, done: !done);
 }

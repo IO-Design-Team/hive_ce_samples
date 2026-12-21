@@ -1,48 +1,32 @@
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-
-import 'colored_path.dart';
-import 'path_painter.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sketchpad/path_painter.dart';
 
 class DrawingArea extends StatefulWidget {
-  final int selectedColorIndex;
+  const new({required this.color, required this.onDraw, super.key});
 
-  DrawingArea(this.selectedColorIndex);
+  final Color color;
+  final ValueChanged<List<Offset>> onDraw;
 
   @override
-  _DrawingAreaState createState() => _DrawingAreaState();
+  State<DrawingArea> createState() => _DrawingAreaState();
 }
 
 class _DrawingAreaState extends State<DrawingArea> {
-  var path = ColoredPath(0);
+  final points = <Offset>[];
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onPanUpdate: (details) {
-        addPoint(details.globalPosition);
+      onPanStart: (details) =>
+          setState(() => points.add(details.localPosition)),
+      onPanUpdate: (details) =>
+          setState(() => points.add(details.localPosition)),
+      onPanEnd: (_) {
+        widget.onDraw(points);
+        setState(points.clear);
       },
-      onPanStart: (details) {
-        path = ColoredPath(widget.selectedColorIndex);
-        addPoint(details.globalPosition);
-      },
-      onPanEnd: (details) {
-        Hive.box('sketch').add(path);
-        setState(() {
-          path = ColoredPath(0);
-        });
-      },
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: PathPainter(path),
-      ),
+      onPanCancel: () => setState(points.clear),
+      child: CustomPaint(painter: PathPainter(widget.color, points)),
     );
-  }
-
-  void addPoint(Offset point) {
-    var renderBox = context.findRenderObject() as RenderBox;
-    setState(() {
-      path.addPoint(renderBox.globalToLocal(point));
-    });
   }
 }

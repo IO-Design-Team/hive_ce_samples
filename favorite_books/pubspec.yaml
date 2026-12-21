@@ -1,20 +1,19 @@
 name: favorite_books
-description: A HiveDB sample project that demonstrates simple use of HiveDB.
-
+description: Store favorite books in a Hive CE box.
+publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: '>=2.1.0 <3.0.0'
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
-  hive: any
-  hive_flutter: any
+  hive_ce_flutter: ^2.6.2
+  material_ui: ^1.14.0
 
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
+  rexios_lints: ^20.0.0
 
 flutter:
   uses-material-design: true

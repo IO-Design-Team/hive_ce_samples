@@ -1,118 +1,58 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() async {
+Future<void> main() async {
   await Hive.initFlutter();
-  runApp(MyApp());
+  final box = await Hive.openBox<int>('myBox');
+  runApp(MaterialApp(home: CounterPage(box)));
 }
 
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Hive Demo',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        fontFamily: 'OpenSans',
-      ),
-      home: FutureBuilder(
-        future: Hive.openBox<int>('myBox'),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.done) {
-            if (snapshot.error != null) {
-              print(snapshot.error);
-              return Scaffold(
-                body: Center(
-                  child: Text('Something went wrong :/'),
-                ),
-              );
-            } else {
-              return MyHomePage(title: 'Hive Demo Page');
-            }
-          } else {
-            return Scaffold(
-              body: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text('Loading...'),
-                  CircularProgressIndicator(),
-                ],
-              ),
-            );
-          }
-        },
-      ),
-    );
-  }
-}
+class CounterPage extends StatelessWidget {
+  const new(this.box, {super.key});
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({@required this.title});
+  final Box<int> box;
 
-  final String title;
-
-  @override
-  _MyHomePageState createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  Box<int> _box;
-
-  @override
-  void initState() {
-    super.initState();
-    _box = Hive.box<int>('myBox');
-  }
+  int get count => box.get('counter') ?? 0;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-      ),
+      appBar: AppBar(title: const Text('Hive CE Counter')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            if (kIsWeb)
-              Text('Refresh this tab to test persistence')
-            else
-              Text('Restart the app to test persistence'),
-            SizedBox(height: 8),
-            Text('You have pushed the button this many times:'),
-            ValueListenableBuilder<Box<int>>(
-              valueListenable: _box.listenable(),
-              builder: (context, box, _) {
-                return Text(
-                  '${box.get('counter', defaultValue: 0)}',
-                  style: Theme.of(context).textTheme.headline4,
-                );
-              },
-            )
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            const Text(
+              kIsWeb
+                  ? 'Refresh this tab to test persistence.'
+                  : 'Restart the app to test persistence.',
+            ),
+            StreamBuilder(
+              stream: box.watch(key: 'counter'),
+              builder: (context, _) =>
+                  Text('$count', style: theme.textTheme.headlineMedium),
+            ),
           ],
         ),
       ),
       floatingActionButton: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: <Widget>[
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
           FloatingActionButton(
-            onPressed: () {
-              _box.put('counter', _box.get('counter', defaultValue: 0) - 1);
-            },
+            heroTag: 'decrement',
+            onPressed: () => box.put('counter', count - 1),
             tooltip: 'Decrement',
-            child: Icon(Icons.remove),
-          ),
-          SizedBox(
-            width: 8,
+            child: const Icon(Icons.remove),
           ),
           FloatingActionButton(
-            onPressed: () {
-              _box.put('counter', _box.get('counter', defaultValue: 0) + 1);
-            },
+            heroTag: 'increment',
+            onPressed: () => box.put('counter', count + 1),
             tooltip: 'Increment',
-            child: Icon(Icons.add),
+            child: const Icon(Icons.add),
           ),
         ],
       ),
