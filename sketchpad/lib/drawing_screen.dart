@@ -23,7 +23,7 @@ class DrawingScreen extends StatefulWidget {
 }
 
 class _DrawingScreenState extends State<DrawingScreen> {
-  int selectedColorIndex = 0;
+  Color selectedColor = colors.first;
 
   @override
   Widget build(BuildContext context) {
@@ -40,16 +40,13 @@ class _DrawingScreenState extends State<DrawingScreen> {
                   children: [
                     for (final path in paths.values)
                       CustomPaint(
-                        painter: PathPainter(
-                          colors[path.colorIndex],
-                          path.points,
-                        ),
+                        painter: PathPainter(path.color, path.points),
                       ),
                     RepaintBoundary(
                       child: DrawingArea(
-                        color: colors[selectedColorIndex],
+                        color: selectedColor,
                         onDraw: (points) =>
-                            paths.add(ColoredPath(selectedColorIndex, points)),
+                            paths.add(ColoredPath(selectedColor, points)),
                       ),
                     ),
                   ],
@@ -58,12 +55,12 @@ class _DrawingScreenState extends State<DrawingScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  for (var i = 0; i < colors.length; i++)
+                  for (final color in colors)
                     GestureDetector(
-                      onTap: () => setState(() => selectedColorIndex = i),
+                      onTap: () => setState(() => selectedColor = color),
                       child: CircleAvatar(
-                        radius: selectedColorIndex == i ? 24 : 16,
-                        backgroundColor: colors[i],
+                        radius: selectedColor == color ? 24 : 16,
+                        backgroundColor: color,
                       ),
                     ),
                   IconButton(
