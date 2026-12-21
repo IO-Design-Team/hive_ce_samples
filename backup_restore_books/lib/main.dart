@@ -1,14 +1,9 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-const favoritesBox = 'favorite_books';
 const List<String> books = [
   'Harry Potter',
   'To Kill a Mockingbird',
@@ -29,133 +24,106 @@ const List<String> books = [
   'Heart of Darkness',
 ];
 
-void main() async {
+Future<void> main() async {
   await Hive.initFlutter();
-  await Hive.openBox<String>(favoritesBox);
-  runApp(MyApp());
+  final favorites = await Hive.openBox<String>('favorite_books');
+  runApp(MaterialApp(home: FavoriteBooks(favorites)));
 }
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
+class FavoriteBooks extends StatelessWidget {
+  const FavoriteBooks(this.favorites, {super.key});
 
-class _MyAppState extends State<MyApp> {
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
-  Box<String> favoriteBooksBox;
+  final Box<String> favorites;
 
-  @override
-  void initState() {
-    super.initState();
-    favoriteBooksBox = Hive.box<String>(favoritesBox);
+  Future<void> backup() async {
+    final data = favorites.toMap().map(
+      (key, title) => MapEntry(key.toString(), title),
+    );
+    await FilePicker.saveFile(
+      fileName: 'favorites.hivebackup',
+      bytes: utf8.encode(jsonEncode(data)),
+    );
   }
 
-  Widget getIcon(int index) {
-    if (favoriteBooksBox.containsKey(index)) {
-      return Icon(Icons.favorite, color: Colors.red);
-    }
-    return Icon(Icons.favorite_border);
-  }
+  Future<void> restore(BuildContext context) async {
+    final file = await FilePicker.pickFile();
+    if (file == null) return;
 
-  void onFavoritePress(int index) {
-    if (favoriteBooksBox.containsKey(index)) {
-      favoriteBooksBox.delete(index);
+    final restored = <int, String>{};
+    try {
+      final data = jsonDecode(utf8.decode(await file.readAsBytes()));
+      if (data is! Map<String, dynamic> || data.isEmpty) {
+        throw const FormatException();
+      }
+      for (final entry in data.entries) {
+        final index = int.parse(entry.key);
+        if (index < 0 || index >= books.length || books[index] != entry.value) {
+          throw const FormatException();
+        }
+        restored[index] = books[index];
+      }
+    } on FormatException {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid favorites backup.')),
+        );
+      }
       return;
     }
-    favoriteBooksBox.put(index, books[index]);
-  }
 
-  Future<void> createBackup() async {
-    if (favoriteBooksBox.isEmpty) {
-      _scaffoldKey.currentState.showSnackBar(
-        SnackBar(content: Text('Pick a favorite book.')),
-      );
-      return;
-    }
-    _scaffoldKey.currentState.showSnackBar(
-      SnackBar(content: Text('Creating backup...')),
+    await favorites.putAll(restored);
+    await favorites.deleteAll(
+      favorites.keys.where((key) => !restored.containsKey(key)).toList(),
     );
-    Map<String, String> map = favoriteBooksBox
-        .toMap()
-        .map((key, value) => MapEntry(key.toString(), value));
-    String json = jsonEncode(map);
-    Directory dir = await _getDirectory();
-    String formattedDate = DateTime.now()
-        .toString()
-        .replaceAll('.', '-')
-        .replaceAll(' ', '-')
-        .replaceAll(':', '-');
-    String path = '${dir.path}$formattedDate.hivebackup';
-    File backupFile = File(path);
-    await backupFile.writeAsString(json);
-  }
-
-  Future<Directory> _getDirectory() async {
-    Directory directory = await getExternalStorageDirectory();
-    const String pathExt = '/backups/';
-    Directory newDirectory = Directory(directory.path + pathExt);
-    if (await newDirectory.exists() == false) {
-      return newDirectory.create(recursive: true);
-    }
-    return newDirectory;
-  }
-
-  Future<void> restoreBackup() async {
-    _scaffoldKey.currentState.showSnackBar(
-      SnackBar(content: Text('Restoring backup...')),
-    );
-    FilePickerResult result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-    );
-    if (result == null) return;
-    File file = File(result.files.single.path);
-    favoriteBooksBox.clear();
-    Map<dynamic, dynamic> map =
-        jsonDecode(await file.readAsString()) as Map<dynamic, dynamic>;
-    Map<int, String> newMap =
-        map.map<int, String>((key, value) => MapEntry(int.parse(key), value));
-    favoriteBooksBox.putAll(newMap);
   }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Favorite Books with Hive',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Favorite Books'),
+        actions: [
+          StreamBuilder(
+            stream: favorites.watch(),
+            builder: (context, _) => IconButton(
+              tooltip: 'Back up favorites',
+              icon: const Icon(Icons.backup),
+              onPressed: favorites.isEmpty ? null : backup,
+            ),
+          ),
+          IconButton(
+            tooltip: 'Restore favorites',
+            icon: const Icon(Icons.restore),
+            onPressed: () => restore(context),
+          ),
+        ],
       ),
-      home: Scaffold(
-        key: _scaffoldKey,
-        appBar: AppBar(
-          title: Text('Favorite Books w/ Hive'),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(Icons.backup),
-              onPressed: createBackup,
-            ),
-            IconButton(
-              icon: Icon(Icons.restore),
-              onPressed: restoreBackup,
-            ),
-          ],
-        ),
-        body: ValueListenableBuilder(
-          valueListenable: favoriteBooksBox.listenable(),
-          builder: (context, Box<String> box, _) {
-            return ListView.builder(
-              itemCount: books.length,
-              itemBuilder: (context, listIndex) {
-                return ListTile(
-                  title: Text(books[listIndex]),
-                  trailing: IconButton(
-                    icon: getIcon(listIndex),
-                    onPressed: () => onFavoritePress(listIndex),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+      body: StreamBuilder(
+        stream: favorites.watch(),
+        builder: (context, _) {
+          return ListView.builder(
+            itemCount: books.length,
+            itemBuilder: (context, index) {
+              final book = books[index];
+              final isFavorite = favorites.containsKey(index);
+              return ListTile(
+                title: Text(book),
+                trailing: IconButton(
+                  isSelected: isFavorite,
+                  selectedIcon: const Icon(Icons.favorite, color: Colors.red),
+                  icon: const Icon(Icons.favorite_border),
+                  onPressed: () {
+                    if (isFavorite) {
+                      favorites.delete(index);
+                    } else {
+                      favorites.put(index, book);
+                    }
+                  },
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }

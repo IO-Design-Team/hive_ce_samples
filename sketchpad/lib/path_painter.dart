@@ -1,15 +1,20 @@
+import 'dart:ui';
+
 import 'package:flutter/rendering.dart';
 
-import 'colored_path.dart';
-
 class PathPainter extends CustomPainter {
-  final ColoredPath path;
+  PathPainter(this.color, this.points);
 
-  PathPainter(this.path);
+  final Color color;
+  final List<Offset> points;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawPath(path.path, path.paint);
+    final paint = Paint()
+      ..color = color
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 3;
+    canvas.drawPoints(PointMode.polygon, points, paint);
   }
 
   @override

@@ -1,15 +1,9 @@
-import 'package:hive/hive.dart';
+class Todo {
+  const Todo({required this.name, required this.created, this.done = false});
 
-part 'todo.g.dart';
+  final String name;
+  final DateTime created;
+  final bool done;
 
-@HiveType(typeId: 0)
-class Todo extends HiveObject {
-  @HiveField(0)
-  String name;
-
-  @HiveField(1)
-  DateTime created;
-
-  @HiveField(2)
-  bool done = false;
+  Todo toggleDone() => Todo(name: name, created: created, done: !done);
 }

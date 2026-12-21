@@ -1,27 +1,28 @@
-import 'package:flutter/widgets.dart';
-import 'package:hive/hive.dart';
+import 'dart:ui';
+
+import 'package:hive_ce/hive_ce.dart';
 
 import 'colored_path.dart';
 
 class ColoredPathAdapter extends TypeAdapter<ColoredPath> {
   @override
-  final int typeId = 1;
+  final typeId = 1;
 
   @override
   ColoredPath read(BinaryReader reader) {
-    var path = ColoredPath(reader.readByte());
-    var len = reader.readUint32();
-    for (var i = 0; i < len; i++) {
-      path.addPoint(Offset(reader.readDouble(), reader.readDouble()));
-    }
-    return path;
+    final colorIndex = reader.readByte();
+    final length = reader.readUint32();
+    return ColoredPath(colorIndex, [
+      for (var i = 0; i < length; i++)
+        Offset(reader.readDouble(), reader.readDouble()),
+    ]);
   }
 
   @override
-  void write(BinaryWriter writer, ColoredPath obj) {
-    writer.writeByte(obj.colorIndex);
-    writer.writeUint32(obj.points.length);
-    for (var point in obj.points) {
+  void write(BinaryWriter writer, ColoredPath path) {
+    writer.writeByte(path.colorIndex);
+    writer.writeUint32(path.points.length);
+    for (final point in path.points) {
       writer.writeDouble(point.dx);
       writer.writeDouble(point.dy);
     }

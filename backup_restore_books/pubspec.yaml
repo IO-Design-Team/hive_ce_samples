@@ -1,22 +1,17 @@
 name: backup_restore_books
-description: A HiveDB sample project that demonstrates backup & restore functionality.
-
-publish_to: "none"
-
+description: Back up and restore favorite books with Hive CE.
+publish_to: none
 version: 1.0.0
 
 environment:
-  sdk: ">=2.7.0 <3.0.0"
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
-  hive: any
-  hive_flutter: any
-  path_provider: ^2.0.0
-  file_picker: ^4.6.0
-
-  cupertino_icons: ^1.0.0
+  file_picker: ^13.6.3
+  hive_ce_flutter: ^2.6.2
+  material_ui: ^1.14.0
 
 flutter:
   uses-material-design: true

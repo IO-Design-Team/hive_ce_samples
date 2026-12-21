@@ -1,58 +1,35 @@
-import 'package:flutter/material.dart';
-import 'package:todo/todo.dart';
-import 'package:hive/hive.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NewTodoDialog extends StatefulWidget {
+  const NewTodoDialog({super.key});
+
   @override
-  _NewTodoDialogState createState() => _NewTodoDialogState();
+  State<NewTodoDialog> createState() => _NewTodoDialogState();
 }
 
 class _NewTodoDialogState extends State<NewTodoDialog> {
-  TextEditingController controller = TextEditingController();
+  String name = '';
 
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
+  void submit() {
+    if (name.isNotEmpty) Navigator.pop(context, name);
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Create To-Do Entry'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SizedBox(height: 10),
-          TextField(
-            decoration: InputDecoration(
-              border: UnderlineInputBorder(),
-              hintText: 'Enter a task',
-            ),
-            controller: controller,
-          ),
-          SizedBox(height: 10),
-        ],
+      title: const Text('Create To-Do Entry'),
+      content: TextField(
+        autofocus: true,
+        decoration: const InputDecoration(hintText: 'Enter a task'),
+        onChanged: (value) => name = value.trim(),
+        onSubmitted: (_) => submit(),
       ),
-      actions: <Widget>[
-        FlatButton(
-          child: Text('Cancel'),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
         ),
-        FlatButton(
-          child: Text('Add'),
-          onPressed: () {
-            if (controller.text.isNotEmpty) {
-              var todo = Todo()
-                ..name = controller.text
-                ..created = DateTime.now();
-              Hive.box<Todo>('todos').add(todo);
-            }
-            Navigator.of(context).pop();
-          },
-        ),
+        TextButton(onPressed: submit, child: const Text('Add')),
       ],
     );
   }

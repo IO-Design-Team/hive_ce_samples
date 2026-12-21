@@ -1,25 +1,20 @@
 name: counter
-description: This is a simple counter app meant to demo Hive's persistence and speed.
-
-publish_to: "none" # Remove this line if you wish to publish to pub.dev
-
+description: Persist a counter with Hive CE.
+publish_to: none
 version: 1.0.0
 
 environment:
-  sdk: ">=2.7.0 <3.0.0"
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
-
-  hive: any
-  hive_flutter: any
-
-  cupertino_icons: ^1.0.0
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
+  hive_ce_flutter: ^2.6.2
+  material_ui: ^1.14.0
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: OpenSans
+      fonts:
+        - asset: fonts/OpenSans-Regular.ttf

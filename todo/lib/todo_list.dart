@@ -1,72 +1,58 @@
-import 'package:flutter/material.dart';
-import 'package:todo/todo.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'todo.dart';
 
 class TodoList extends StatelessWidget {
-  final List<Todo> todos;
+  const TodoList(this.todos, {required this.reversed, super.key});
 
-  const TodoList(this.todos);
+  final Box<Todo> todos;
+  final bool reversed;
 
   @override
   Widget build(BuildContext context) {
-    if (todos.isEmpty) {
-      return Center(
-        child: Text('Noting to do... Great!'),
-      );
-    } else {
-      return ListView.builder(
-        itemCount: todos.length,
-        itemBuilder: (BuildContext context, int index) {
-          var todo = todos[index];
-          return _buildTodo(todo);
-        },
-      );
-    }
-  }
-
-  Widget _buildTodo(Todo todo) {
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Row(
-          children: <Widget>[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
+    return StreamBuilder(
+      stream: todos.watch(),
+      builder: (context, _) {
+        if (todos.isEmpty) {
+          return const Center(child: Text('Nothing to do... Great!'));
+        }
+        return ListView.builder(
+          itemCount: todos.length,
+          itemBuilder: (context, index) {
+            final key = todos.keyAt(
+              reversed ? todos.length - 1 - index : index,
+            );
+            final todo = todos.get(key)!;
+            return Card(
+              child: ListTile(
+                title: Text(
                   todo.name,
                   style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
                     decoration: todo.done ? TextDecoration.lineThrough : null,
                   ),
                 ),
-                Text(
-                  '${todo.created.hour}:${todo.created.minute}:'
-                  '${todo.created.second}',
-                  style: TextStyle(fontSize: 16, color: Colors.grey[800]),
+                subtitle: Text(
+                  TimeOfDay.fromDateTime(todo.created).format(context),
                 ),
-              ],
-            ),
-            Spacer(),
-            IconButton(
-              iconSize: 30,
-              icon: Icon(todo.done ? Icons.clear : Icons.check),
-              onPressed: () {
-                todo.done = !todo.done;
-                todo.save();
-              },
-            ),
-            IconButton(
-              iconSize: 30,
-              icon: Icon(Icons.delete),
-              onPressed: () {
-                todo.delete();
-              },
-            ),
-          ],
-        ),
-      ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: Icon(todo.done ? Icons.clear : Icons.check),
+                      onPressed: () => todos.put(key, todo.toggleDone()),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete),
+                      onPressed: () => todos.delete(key),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

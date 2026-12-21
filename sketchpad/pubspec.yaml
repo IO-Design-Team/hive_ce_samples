@@ -1,24 +1,20 @@
 name: sketchpad
-description: A HiveDB sample project.
-
-publish_to: "none"
-
+description: Save drawings with a custom Hive CE adapter.
+publish_to: none
 version: 1.0.0
 
 environment:
-  sdk: ">=2.6.0 <3.0.0"
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
-
-  hive: any
-  hive_flutter: any
-  path_provider: any
+  hive_ce: ^2.26.1
+  hive_ce_flutter: ^2.6.2
+  material_ui: ^1.14.0
 
 flutter:
   uses-material-design: true
-
   fonts:
     - family: OpenSans
       fonts:

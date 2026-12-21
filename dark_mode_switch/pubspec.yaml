@@ -1,0 +1,16 @@
+name: dark_mode_switch
+description: Remember the selected theme with Hive CE.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  hive_ce_flutter: ^2.6.2
+  material_ui: ^1.14.0
+
+flutter:
+  uses-material-design: true

@@ -1,225 +1,74 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:hive/hive.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-part 'main.g.dart';
+import 'add_contact.dart';
+import 'contact.dart';
+import 'hive/hive_registrar.g.dart';
 
-const String contactsBoxName = "contacts";
-
-@HiveType(typeId: 1)
-enum Relationship {
-  @HiveField(0)
-  Family,
-  @HiveField(1)
-  Friend,
-}
-const relationships = <Relationship, String>{
-  Relationship.Family: "Family",
-  Relationship.Friend: "Friend",
-};
-
-@HiveType(typeId: 0)
-class Contact {
-  @HiveField(0)
-  String name;
-  @HiveField(1)
-  int age;
-  @HiveField(2)
-  Relationship relationship;
-  @HiveField(3)
-  String phoneNumber;
-
-  Contact(this.name, this.age, this.phoneNumber, this.relationship);
-}
-
-void main() async {
+Future<void> main() async {
   await Hive.initFlutter();
-  Hive.registerAdapter(ContactAdapter());
-  Hive.registerAdapter(RelationshipAdapter());
-  await Hive.openBox<Contact>(contactsBoxName);
-  runApp(MyApp());
+  Hive.registerAdapters();
+  final contacts = await Hive.openBox<Contact>('contacts');
+  runApp(MaterialApp(home: ContactsPage(contacts)));
 }
 
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    Widget _buildDivider() => const SizedBox(height: 5);
+class ContactsPage extends StatelessWidget {
+  const ContactsPage(this.contacts, {super.key});
 
-    return MaterialApp(
-      title: 'Contacts App',
-      home: Scaffold(
-        appBar: AppBar(
-          title: Text('Contacts App with Hive'),
-        ),
-        body: ValueListenableBuilder(
-          valueListenable: Hive.box<Contact>(contactsBoxName).listenable(),
-          builder: (context, Box<Contact> box, _) {
-            if (box.values.isEmpty)
-              return Center(
-                child: Text("No contacts"),
-              );
-            return ListView.builder(
-              itemCount: box.length,
-              itemBuilder: (context, index) {
-                Contact c = box.getAt(index);
-                String relationship = relationships[c.relationship];
-                return InkWell(
-                  onLongPress: () {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: true,
-                      builder: (_) => AlertDialog(
-                        content: Text(
-                          "Do you want to delete ${c.name}?",
-                        ),
-                        actions: <Widget>[
-                          FlatButton(
-                            child: Text("No"),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                          FlatButton(
-                            child: Text("Yes"),
-                            onPressed: () async {
-                              Navigator.of(context).pop();
-                              await box.deleteAt(index);
-                            },
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          _buildDivider(),
-                          Text(c.name),
-                          _buildDivider(),
-                          Text(c.phoneNumber),
-                          _buildDivider(),
-                          Text("Age: ${c.age}"),
-                          _buildDivider(),
-                          Text("Relationship: $relationship"),
-                          _buildDivider(),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-        floatingActionButton: Builder(
-          builder: (context) {
-            return FloatingActionButton(
-              child: Icon(Icons.add),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => AddContact()),
-                );
-              },
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class AddContact extends StatefulWidget {
-  final formKey = GlobalKey<FormState>();
-
-  @override
-  _AddContactState createState() => _AddContactState();
-}
-
-class _AddContactState extends State<AddContact> {
-  String name;
-  int age;
-  String phoneNumber;
-  Relationship relationship;
-
-  void onFormSubmit() {
-    if (widget.formKey.currentState.validate()) {
-      Box<Contact> contactsBox = Hive.box<Contact>(contactsBoxName);
-      contactsBox.add(Contact(name, age, phoneNumber, relationship));
-      Navigator.of(context).pop();
-    }
-  }
+  final Box<Contact> contacts;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Form(
-          key: widget.formKey,
-          child: ListView(
-            padding: const EdgeInsets.all(8.0),
-            children: <Widget>[
-              TextFormField(
-                autofocus: true,
-                initialValue: "",
-                decoration: const InputDecoration(
-                  labelText: "Name",
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    name = value;
-                  });
-                },
-              ),
-              TextFormField(
-                keyboardType: TextInputType.number,
-                initialValue: "",
-                maxLength: 3,
-                maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                decoration: const InputDecoration(
-                  labelText: "Age",
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    age = int.parse(value);
-                  });
-                },
-              ),
-              TextFormField(
-                keyboardType: TextInputType.phone,
-                initialValue: "",
-                decoration: const InputDecoration(
-                  labelText: "Phone",
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    phoneNumber = value;
-                  });
-                },
-              ),
-              DropdownButtonFormField(
-                items: relationships.keys.map((Relationship value) {
-                  return DropdownMenuItem<Relationship>(
-                    value: value,
-                    child: Text(relationships[value]),
+      appBar: AppBar(title: const Text('Contacts')),
+      body: StreamBuilder(
+        stream: contacts.watch(),
+        builder: (context, _) {
+          if (contacts.isEmpty) {
+            return const Center(child: Text('No contacts'));
+          }
+          return ListView.builder(
+            itemCount: contacts.length,
+            itemBuilder: (context, index) {
+              final key = contacts.keyAt(index);
+              final contact = contacts.get(key)!;
+              return ListTile(
+                title: Text(contact.name),
+                subtitle: Text('${contact.phoneNumber}\nAge: ${contact.age}'),
+                trailing: Text(contact.relationship.label),
+                onLongPress: () async {
+                  final delete = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: Text('Delete ${contact.name}?'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
                   );
-                }).toList(),
-                value: relationship,
-                hint: Text("Relationship"),
-                onChanged: (value) {
-                  setState(() {
-                    relationship = value;
-                  });
+                  if (delete == true) await contacts.delete(key);
                 },
-              ),
-              OutlinedButton(
-                child: Text("Submit"),
-                onPressed: onFormSubmit,
-              ),
-            ],
-          ),
-        ),
+              );
+            },
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final contact = await Navigator.push<Contact>(
+            context,
+            MaterialPageRoute(builder: (_) => const AddContact()),
+          );
+          if (contact != null) await contacts.add(contact);
+        },
+        child: const Icon(Icons.add),
       ),
     );
   }

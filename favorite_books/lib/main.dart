@@ -1,8 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:hive/hive.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+import 'package:material_ui/material_ui.dart';
 
-const favoritesBox = 'favorite_books';
 const List<String> books = [
   'Harry Potter',
   'To Kill a Mockingbird',
@@ -23,69 +21,47 @@ const List<String> books = [
   'Heart of Darkness',
 ];
 
-void main() async {
+Future<void> main() async {
   await Hive.initFlutter();
-  await Hive.openBox<String>(favoritesBox);
-  runApp(MyApp());
+  final favorites = await Hive.openBox<String>('favorite_books');
+  runApp(MaterialApp(home: FavoriteBooks(favorites)));
 }
 
-class MyApp extends StatefulWidget {
-  @override
-  _MyAppState createState() => _MyAppState();
-}
+class FavoriteBooks extends StatelessWidget {
+  const FavoriteBooks(this.favorites, {super.key});
 
-class _MyAppState extends State<MyApp> {
-  Box<String> favoriteBooksBox;
-
-  @override
-  void initState() {
-    super.initState();
-    favoriteBooksBox = Hive.box(favoritesBox);
-  }
-
-  Widget getIcon(int index) {
-    if (favoriteBooksBox.containsKey(index)) {
-      return Icon(Icons.favorite, color: Colors.red);
-    }
-    return Icon(Icons.favorite_border);
-  }
-
-  void onFavoritePress(int index) {
-    if (favoriteBooksBox.containsKey(index)) {
-      favoriteBooksBox.delete(index);
-      return;
-    }
-    favoriteBooksBox.put(index, books[index]);
-  }
+  final Box<String> favorites;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Favorite Books with Hive',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: Scaffold(
-        appBar: AppBar(
-          title: Text("Favorite Books w/ Hive"),
-        ),
-        body: ValueListenableBuilder(
-          valueListenable: favoriteBooksBox.listenable(),
-          builder: (context, Box<String> box, _) {
-            return ListView.builder(
-              itemCount: books.length,
-              itemBuilder: (context, listIndex) {
-                return ListTile(
-                  title: Text(books[listIndex]),
-                  trailing: IconButton(
-                    icon: getIcon(listIndex),
-                    onPressed: () => onFavoritePress(listIndex),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+    return Scaffold(
+      appBar: AppBar(title: const Text('Favorite Books')),
+      body: StreamBuilder(
+        stream: favorites.watch(),
+        builder: (context, _) {
+          return ListView.builder(
+            itemCount: books.length,
+            itemBuilder: (context, index) {
+              final book = books[index];
+              final isFavorite = favorites.containsKey(index);
+              return ListTile(
+                title: Text(book),
+                trailing: IconButton(
+                  isSelected: isFavorite,
+                  selectedIcon: const Icon(Icons.favorite, color: Colors.red),
+                  icon: const Icon(Icons.favorite_border),
+                  onPressed: () {
+                    if (isFavorite) {
+                      favorites.delete(index);
+                    } else {
+                      favorites.put(index, book);
+                    }
+                  },
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
